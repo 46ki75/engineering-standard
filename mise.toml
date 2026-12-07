@@ -1,10 +1,12 @@
 min_version = "2026.9.9"
 
 [tools]
+actionlint = "1.7.12"
 node = "24.20.0"
 pnpm = "12.4.1"
 python = "3.12.14"
 uv = "0.12.9"
+zizmor = "1.33.1"
 
 [tool_config]
 locked = true
@@ -29,6 +31,24 @@ description = "Lint tracked files, or select files with repeated --file argument
 raw_args = true
 run = "pnpm exec lefthook run lint --no-auto-install"
 
+[tasks."lint:actions"]
+description = "Check GitHub Actions workflow correctness and security"
+run = '''
+set --
+for workflow in .github/workflows/* .github/workflows/.*; do
+  [ -f "$workflow" ] || continue
+  case "$workflow" in
+    *.yml|*.yaml) set -- "$@" "$workflow" ;;
+  esac
+done
+if [ "$#" -eq 0 ]; then
+  echo "No GitHub Actions workflows to lint."
+  exit 0
+fi
+actionlint -shellcheck= -pyflakes= "$@" &&
+  zizmor --offline --strict-collection "$@"
+'''
+
 [tasks.fmt]
 description = "Format tracked files, or select files with repeated --file arguments"
 raw_args = true
@@ -43,6 +63,7 @@ run = "pnpm exec lefthook run fmt-check --no-auto-install"
 description = "Run every project-wide validation gate"
 depends = [
   "lint --all-files",
+  "lint:actions",
   "fmt-check --all-files",
   "typecheck",
   "test",
