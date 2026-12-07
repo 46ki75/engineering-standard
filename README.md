@@ -8,7 +8,7 @@ Install [mise](https://mise.jdx.dev/installing-mise.html) 2026.9.9 or newer. Fro
 
 ```sh
 mise trust mise.toml
-mise install actionlint node pnpm python uv zizmor
+mise install github:jdx/jactionlint node pnpm python uv zizmor
 mise run --silent setup
 ```
 
@@ -23,7 +23,7 @@ Shell activation is optional. Make `mise` available on PATH for terminal, editor
 | Command                          | Purpose                                                                                                                                           |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mise run --silent lint`         | Ruff lint checks for Python                                                                                                                       |
-| `mise run --silent lint:actions` | Workflow correctness with actionlint and offline security audits with zizmor                                                                      |
+| `mise run --silent lint:actions` | Offline workflow correctness with jactionlint and security audits with zizmor                                                                     |
 | `mise run --silent fmt`          | Ruff formatting for Python; Prettier for TypeScript, JavaScript, Markdown, JSON, and YAML                                                         |
 | `mise run --silent fmt-check`    | Read-only verification of the same formatting scope                                                                                               |
 | `mise run --silent check`        | Lint, formatting, TypeScript type checking, offline Node/Python tests, Python lockfile consistency, and retained formatting-evidence verification |
