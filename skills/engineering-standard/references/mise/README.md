@@ -165,11 +165,14 @@ Use disposable repositories and command stubs for deployment checks.
 ### GitHub Actions
 
 Prefer [jdx/mise-action](https://github.com/jdx/mise-action) to install and cache
-mise-managed tools, then run the repository's setup and validation tasks:
+mise-managed tools, then run the repository's setup and validation tasks. These
+release tags assume a committed [workflow lockfile](../github/README.md#dependency-locking):
 
 ```yaml
-- uses: actions/checkout@v7
-- uses: jdx/mise-action@v4
+- uses: actions/checkout@v7.0.1
+  with:
+    persist-credentials: false
+- uses: jdx/mise-action@v4.3.0
   with:
     version: "2026.9.9"
 - run: mise run setup
