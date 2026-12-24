@@ -2,7 +2,7 @@
 
 Local verification on macOS arm64 with mise 2026.9.9, September 17, 2026.
 The repositories are siblings of `engineering-standard` under `~/org/46ki75/`.
-The reusable policy is the [mise standard](../../skills/engineering-standard/references/mise/README.md).
+The [mise guide](../../skills/engineering-standard/references/mise/README.md) describes one implementation of the [task execution criteria](../../skills/engineering-standard/references/development-environment/tasks.md).
 
 ## Configuration
 

@@ -163,7 +163,7 @@ def verify(result_dir):
                     target,
                 )
     rule = (Path(__file__).resolve().parent / "rule.md").read_text().strip()
-    # The standard now uses Lefthook; retain the evaluated rule in its historical reference.
+    # Keep the evaluated dprint rule in its historical reference.
     reference = documents[2].read_text()
     normalized = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", reference)
     assert rule in normalized, (

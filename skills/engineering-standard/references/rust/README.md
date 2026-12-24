@@ -1,11 +1,28 @@
 # Rust
 
-Use these defaults for Rust code and project configuration. Project-specific rules
-take precedence. Follow the existing [mise](../mise/README.md) and
-[formatting](../formatting/README.md) references for tool ownership, task wiring,
-and formatting scope.
+## Objective
 
-## Workspace configuration
+Keep Rust builds reproducible, public APIs usable, and compatibility claims tested.
+
+## Applicability
+
+Rust code, workspace metadata, supported compiler versions, and validation. Apply minimum supported Rust version (MSRV) checks when declaring compatibility or changing inputs that could break it.
+
+## Acceptance criteria
+
+- Workspace members use compatible editions, dependency features, and lint policies. Shared settings have an authoritative source. The development compiler does not silently redefine the MSRV.
+- Public API contracts are documented. Recoverable errors remain distinguishable to callers and preserve useful causes without leaking sensitive data. Panics represent genuine invariant violations.
+- Validation respects locked dependencies and covers the intended packages, targets, feature combinations, and applicable doctests. Ordinary [tests](../testing/README.md) remain hermetic.
+
+## Verification
+
+Inspect resolved workspace metadata and actual compiler selection. Run the project's [formatting](../formatting/README.md), lint, and test commands. Check the selected suites, including doctests, rather than inferring coverage from the runner. Verify affected compatibility claims on the declared minimum compiler with supported features.
+
+## Reference implementation
+
+The following is a starting point for new Rust projects, not a migration checklist. Existing Cargo commands, error types, or workspace layouts can meet the criteria. For example, `cargo test --locked --workspace` can cover ordinary tests and doctests without nextest.
+
+### Workspace configuration
 
 - Use one edition throughout a workspace. Declare it in `[workspace.package]`
   and inherit it in every member with `edition.workspace = true`. Select an edition
@@ -47,7 +64,7 @@ Document the crate and its public API. Apply the unwrap lint to test code too:
 tests can return `Result` and use `?`, or use `expect` with a descriptive test
 assumption. Keep lint exceptions narrowly scoped and explain their rationale.
 
-## Toolchain, MSRV, and reproducibility
+### Toolchain, MSRV, and reproducibility
 
 Pin the Rust compiler to an exact release, including the patch version, in root
 `rust-toolchain.toml`. Use that file as the single source of truth for the
@@ -75,7 +92,7 @@ components = ["rustfmt", "clippy"]
   dependencies deliberately through Cargo so validation cannot silently change
   dependency resolution.
 
-## Validation and test runner
+### Validation and test runner
 
 Prefer **cargo-nextest** for unit and integration tests. Pin a prebuilt release
 through mise's explicit Aqua backend; this avoids compiling the runner with the
@@ -115,7 +132,7 @@ run. Keep failures for unexpected empty selections. Match feature selections
 between test steps and configure additional feature checks explicitly; use
 `--all-features` only when enabling every feature together is supported.
 
-## Test isolation and supporting tools
+### Test isolation and supporting tools
 
 - Keep ordinary tests hermetic: no credentials or live external services. Use
   stubs, fixtures, and local mock servers. Ordinary tests, including doctests,
@@ -136,7 +153,7 @@ between test steps and configure additional feature checks explicitly; use
   Use `rstest` when parameterized cases or reusable fixtures reduce repetition.
   Add these crates as development dependencies where needed.
 
-## Errors
+### Errors
 
 Use `Result` for recoverable failures and prefer `thiserror` for descriptive custom
 error enums. Preserve underlying error sources with `#[from]` or `#[source]` when

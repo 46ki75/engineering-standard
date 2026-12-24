@@ -1,6 +1,8 @@
 # Engineering standard
 
-Reusable engineering guidelines are in [SKILL.md](skills/engineering-standard/SKILL.md).
+Start with [SKILL.md](skills/engineering-standard/SKILL.md) and read the [topics](skills/engineering-standard/SKILL.md#topics) relevant to the change. Each topic defines when it applies, acceptance criteria, and ways to verify them. Tools and implementation patterns are examples. Keep a working approach that meets the criteria; address gaps in place before considering migration.
+
+The [cross-project review](evals/conventions/README.md) records examples from eight projects. The commands below are specific to maintaining this repository.
 
 ## Setup
 
@@ -38,7 +40,7 @@ mise run --silent lint --file evals/lefthook/verify.py
 
 Paths are repository-root-relative, even from a subdirectory. `check` is project-wide: its file-scoped lint and formatting tasks use `--all-files`. Frozen evaluation inputs, results, and the hash-verified dprint example are excluded from formatting. The live `internal`-repository evaluation is a separate, explicit operation documented in [evals/lefthook](evals/lefthook/README.md).
 
-`check` also runs `lint:actions` on all `.yml` and `.yaml` files in `.github/workflows/`, including untracked files, and reports a skip if there are none. See the [GitHub Actions standard](skills/engineering-standard/references/github/README.md#github-actions).
+`check` also runs `lint:actions` on all `.yml` and `.yaml` files in `.github/workflows/`, including untracked files, and reports a skip if there are none. See the [GitHub Actions example](skills/engineering-standard/references/github/README.md#github-actions).
 
 Local commands use `--silent`, which hides successful output and child diagnostics on failure. Rerun a failed task without `--silent` to expose its diagnostics. To suppress mise's command announcements while retaining child diagnostics, or to request detailed native-tool output:
 
@@ -57,10 +59,10 @@ mise run --silent test:python
 mise run --silent test:calibration
 ```
 
-CI should install the locked tools and dependencies and run `mise run check` using the same configuration. See the [mise reference](skills/engineering-standard/references/mise/README.md) for the reusable standard and [migration results](evals/mise/README.md) for the elmethis, web, and internal trials.
+CI should install the locked tools and dependencies and run `mise run check` using the same configuration. See the [task execution criteria](skills/engineering-standard/references/development-environment/tasks.md), [mise implementation](skills/engineering-standard/references/mise/README.md), and [migration results](evals/mise/README.md).
 
 ## Local commit-message validation
 
-The `commit-msg` hook checks the [commit-message format](skills/engineering-standard/references/git/README.md), including a blank line before the body and a non-comment body for breaking changes. Git's editor comments and appended diffs do not count as a body. The hook prints an error and aborts the commit when validation fails. Review determines whether the type is appropriate and the impact and migration explanation is adequate.
+The `commit-msg` hook checks the [commit-message format](skills/engineering-standard/references/git/README.md#reference-implementation), including a blank line before the body and a non-comment body for breaking changes. Git's editor comments and appended diffs do not count as a body. The hook prints an error and aborts the commit when validation fails. Review determines whether the type is appropriate and the impact and migration explanation is adequate.
 
 The validator and tests are written in TypeScript and executed with `tsx`. Type checking runs separately through `tsc --noEmit`. The tests use Node's built-in test runner and create commits in disposable copies of this repository to verify acceptance, rejection, amendments, and the `--no-verify` bypass. The validator can also be invoked as `mise run validate:commit <message-file>` in CI.

@@ -1,6 +1,6 @@
-# Lefthook
+# Lefthook reference implementation
 
-Use Lefthook for Git hooks and file-scoped validation, with [mise](../mise/README.md) as the default public task interface. Define project-specific formatters, linters, and file selection directly in `lefthook.yml`; provision their tools before running hooks.
+Use this guide when working with Lefthook or choosing it for new hooks. The [validation criteria](../quality/validation.md) do not require a particular hook manager or task runner. This example uses [mise](../mise/README.md) for task execution and `lefthook.yml` for file selection and native commands. Provision the tools before running hooks.
 
 The [consolidated upstream documentation](upstream/README.md) provides the full Lefthook v2.1.14 reference in four topic files: [installation](upstream/getting-started.md), [configuration](upstream/configuration.md), [CLI and runtime behavior](upstream/usage.md), and [examples](upstream/examples.md).
 
@@ -26,7 +26,7 @@ Use the repository's documented entry points; existing projects may invoke Lefth
 
 ## Aggregate checks
 
-Make `check` a project-wide mise task. Each Lefthook process has its own file selection, so pass `--all-files` explicitly to its leaf tasks:
+For a project-wide mise `check`, each Lefthook process has its own file selection, so pass `--all-files` explicitly to its leaf tasks:
 
 ```toml
 [tasks.check]
@@ -41,7 +41,7 @@ Run independent read-only jobs in parallel. Avoid concurrent formatters writing 
 
 ## Git hooks and output
 
-Keep `pre-commit` fast and explicitly staged-file-scoped. Use `stage_fixed: true` only there, and reuse the selected formatter policies. Verify partially staged files in a disposable repository: formatted staged content should enter the index while unrelated unstaged content stays outside it. A workspace-wide formatter can also modify files that are not staged.
+For fast staged-file checks, select staged paths explicitly in `pre-commit`. If the project intends to stage formatter fixes, use `stage_fixed: true` only there and reuse the selected formatter policies. Verify partially staged files in a disposable repository: only intended fixes should enter the index, never unrelated unstaged content. A workspace-wide formatter can also modify files that are not staged.
 
 Show a concise summary of successful and failed jobs, plus skipped-job explanations, with the top-level [`output`](https://lefthook.dev/configuration/output/) option:
 
@@ -55,7 +55,7 @@ output:
 
 Failed commands print their output and return a nonzero exit status. Successful commands' detailed output is suppressed; add `execution_out` when their stdout/stderr, including non-failing warnings, is needed. Git's and the package manager's own output are controlled separately.
 
-Routine local calls use mise's `--silent`; rerun without it after a failure to expose child diagnostics. When diagnostics must remain visible from the first run, `--quiet` suppresses mise's command announcements and `LEFTHOOK_OUTPUT=false` suppresses successful Lefthook summaries:
+Routine local checks use mise's `--silent`; rerun failed read-only checks without it to expose child diagnostics. When diagnostics must remain visible from the first run, `--quiet` suppresses mise's command announcements and `LEFTHOOK_OUTPUT=false` suppresses successful Lefthook summaries:
 
 ```sh
 mise run --silent fmt-check --file README.md

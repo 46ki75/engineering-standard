@@ -1,16 +1,26 @@
 # Project-specific formatting
 
-Expose formatting through [mise tasks](../mise/README.md), with file selection and native formatter commands in `lefthook.yml`. Keep formatting rules in their native configuration files and provision pinned tools through the project's toolchain and package managers. The [Lefthook reference](../lefthook/README.md) defines selection and hook behavior.
+## Objective
 
-## Formatter contract
+Make formatting repeatable and ensure the read-only check verifies exactly what the formatter writes.
 
-- Give `fmt` and `fmt-check` identical roots, file patterns, exclusions, tool versions, and configuration discovery. Only their write/check modes should differ.
-- Format the affected, covered files and verify the same selection with `fmt-check`. Save buffers first; a successful disk check does not verify unsaved changes.
-- Confirm that deliberately unformatted input changes, a second format is stable, and `fmt-check` fails before formatting and passes afterward without changing source files.
-- Preserve generated files, ignored paths, unrelated edits, and partial staging. Treat an unexpected empty selection as a routing problem, even if Lefthook exits successfully.
-- Resolve project-local executables from the appropriate package root. Provision dependencies before running hooks; formatting a file should not update lockfiles or install tools.
+## Applicability
 
-Typical native command pairs, with file selection supplied by Lefthook:
+Formatting covered files or changing selectors, formatter configuration, editor integrations, or hooks. Honor the project's existing policy, including deliberate exclusions and wider workspace scope.
+
+## Acceptance criteria
+
+- Write and check modes use the same roots, patterns, exclusions, tool versions, and configuration discovery. Checking never modifies source files. Repeated formatting is stable.
+- Formatting preserves excluded files, unrelated edits, and partial staging. Empty selections are distinguishable from successful checks. Formatting does not install tools or update locks.
+- Configured editor integrations produce the same result as the project formatter for equivalent input.
+
+## Verification
+
+Save buffers before disk checks. Format affected, covered files and verify the same selection. Report failures and unexpected empty selections. When changing integration, try deliberately unformatted input: the check fails without writing, formatting changes it once, a second format is stable, and the check passes. Verify actual editor saves separately; CLI checks cannot establish buffer behavior.
+
+## Reference implementation
+
+For a new integration, [mise tasks](../mise/README.md) can delegate selection to [Lefthook](../lefthook/README.md). Keep rules in the native formatter configuration. The following command pairs use the example's task names and file placeholders:
 
 | Tool          | `fmt`                                           | `fmt-check`                                             |
 | ------------- | ----------------------------------------------- | ------------------------------------------------------- |
@@ -29,9 +39,9 @@ Working directories affect executable resolution and ignore-file discovery. For 
 
 If a project deliberately uses a linter's fixer as its formatting policy, document the overlap. For example, `markdownlint-cli2 --fix` can leave unfixable lint errors, and the read-only `markdownlint-cli2` command can serve both `lint` and `fmt-check`. Do not silently substitute a different Markdown formatter.
 
-## Editors and agent hooks
+### Editors and agent hooks
 
-Use the same native formatter, version, configuration, and ignore context in the editor. Select one formatting owner per language and verify actual saves using unsaved buffer content. A CLI-only result does not establish editor parity.
+Select one formatting owner per language and match the CLI version, configuration, and ignore context.
 
 Lefthook operates on filesystem paths; it is not an LSP server or a stdin-to-stdout editor formatter. Use the editor's native formatter integration for buffer formatting. An agent's after-write hook can run `mise run --silent fmt --file <repo-relative-path>`, followed by `fmt-check` and `lint` tasks on the same scope. Normalize absolute paths before passing them to repository-relative globs.
 
@@ -39,4 +49,4 @@ A nonblocking save hook that suppresses formatting failures still requires expli
 
 ## Earlier evaluation
 
-The [historical dprint reference](dprint.md), [example](dprint.example.json), and [evaluation](../../../../evals/formatting/README.md) retain the evidence for the earlier dprint-based workflow. They are not prerequisites for this direct-tool configuration.
+The [historical dprint reference](dprint.md), [example](dprint.example.json), and [evaluation](../../../../evals/formatting/README.md) retain the evidence for the earlier dprint-based workflow. They do not establish a requirement to adopt or replace dprint.

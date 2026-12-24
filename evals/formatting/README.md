@@ -1,6 +1,6 @@
 # dprint formatting evaluation
 
-This is the historical evaluation of the dprint workflow. The current [standard](../../skills/engineering-standard/references/lefthook/README.md) uses project-specific tools directly through Lefthook; the [evaluated dprint guidance](../../skills/engineering-standard/references/formatting/dprint.md) is retained with its original evidence.
+This historical evaluation retains the [dprint guidance](../../skills/engineering-standard/references/formatting/dprint.md) with its original evidence. The current [formatting criteria](../../skills/engineering-standard/references/formatting/README.md) also apply to other implementations, such as [native tools through Lefthook](../../skills/engineering-standard/references/lefthook/README.md).
 
 **Evaluation complete, with qualified adoption:** the [report](results/2026-09-16/report.md) supports a concise rule for repositories using dprint and a minimal stdin-only configuration. Exec 0.7.3 failed process-lifecycle gates; the combined editor save pipelines also require explicit integration decisions.
 
