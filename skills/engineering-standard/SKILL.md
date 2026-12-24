@@ -1,7 +1,15 @@
 ---
 name: engineering-standard
-description: Apply shared engineering standards when implementing, reviewing, or documenting software. Covers evidence-based verification, iterative delivery of large changes, project contribution rules, development tooling, formatting, Rust conventions, and Git/GitHub workflows.
+description: Apply outcome-based engineering standards when implementing, reviewing, or documenting software. Evaluate existing tools and architecture against acceptance criteria for development environments, security, quality, testing, APIs, application design, performance, delivery, Rust, and collaboration.
 ---
+
+## How to apply this skill
+
+1. Before editing, read the project's contribution guide and applicable local instructions, including guides under other names or in subdirectories. Project rules take precedence over this skill's defaults. Clarify conflicts that would change the requested behavior.
+2. Inspect the existing implementation, tests, and actual local and CI entry points. Read only the topics relevant to the requested work. Use **Applicability** to determine scope and **Acceptance criteria** to judge outcomes. **Verification** suggests ways to gather evidence; equivalent checks count.
+3. Preserve tools, architecture, conventions, and public interfaces that meet the criteria. For a confirmed gap, extend the existing approach with the smallest change that closes it. If it cannot meet the need, explain why and propose a replacement before migrating, unless migration was requested. Do not fix unrelated gaps as part of the task.
+4. **Notable tools**, **Implementation patterns**, and **Reference implementation** sections and their linked guides are examples, not requirements or approved lists. Consult them after assessing the project. Prefer designated options for a new capability when the project has no suitable approach. A tool's presence does not prove compliance; its absence is not a defect.
+5. Run the project's applicable checks. When editing, format affected files covered by project policy and verify the same selection. Confirm the expected checks actually ran. Report failures, unexpected skips, and material verification limits. Distinguish missing evidence from a failed criterion and an agreed deferral from a pass.
 
 ## Engineering principles
 
@@ -20,20 +28,11 @@ description: Apply shared engineering standards when implementing, reviewing, or
 - Draft long-form natural-language content in the existing source file or, when none exists, a temporary file. Publish or submit only the reviewed version, directly from the file when supported.
 - After creating or updating documentation, instructions, prompts, or other prose, review the affected document or message as a whole before finalizing it. Identify and fix unnecessary repetition and inconsistencies, including conflicts with documents it links to or depends on. Confirm that retained repetition serves a purpose. Address organization before sentence-level wording, and preserve necessary context and technical meaning.
 
-## Project rules
+## Topics
 
-Project- and directory-specific rules take precedence over this skill's defaults. Before editing, humans and agents must read and follow the project's contribution guide, when present, and applicable local instructions. Respect existing guides under other names or locations.
-
-- `README.md`: Link to the contribution guide and explicitly instruct contributors to read it before making changes.
-- `CONTRIBUTING.md`: Define shared project-specific contribution rules for humans and agents. Link to detailed references and tool configurations as needed.
-- `AGENTS.md`: Link to the contribution guide and explicitly require agents to read it before making changes. Keep agent-only instructions here.
-
-## Tooling and workflow
-
-- Prefer [mise](references/mise/README.md) for development-tool management and task execution. Pin exact tool releases, including patch versions; keep Rust native in `rust-toolchain.toml`. In monorepos, use mise's monorepo task graph to aggregate package-owned tasks instead of package-manager recursion. Document local commands as `mise run --silent <task>` and CI commands as `mise run <task>`, and use ecosystem package managers for project dependencies. Rerun a failed local task without `--silent` to expose its full diagnostics. Keep each tool version and workflow definition authoritative in one place.
-- Use the repository's existing validation commands. When adopting mise, expose `lint`, `fmt`, `fmt-check`, and `check`; `check` is the final quality gate required by CI. Name a separate fast local feedback task `check:quick`, targeting roughly 10 seconds where practical rather than enforcing a hard limit. Use [Lefthook](references/lefthook/README.md) for Git hooks and file-scoped validation. Format affected, covered files and verify the same scope; report failures and unexpected empty selections. Follow the [formatting reference](references/formatting/README.md) for formatter and editor integration.
-- Use the [Git](references/git/README.md) and [GitHub](references/github/README.md) defaults.
-
-## Language standards
-
-- For Rust code and project configuration, follow the [Rust reference](references/rust/README.md): workspace inheritance and a shared edition, verified MSRV, baseline lints, locked validation, nextest with doctests, hermetic tests, and typed errors.
+- Development environment: [toolchains](references/development-environment/toolchains.md), [task execution](references/development-environment/tasks.md), [environment variables](references/development-environment/environment.md), [dotfiles](references/development-environment/dotfiles.md).
+- Security: [dependencies and licenses](references/security/dependencies.md), [secret detection](references/security/secrets.md), [static analysis](references/security/sast.md), [dynamic testing](references/security/dast.md).
+- Code quality: [formatting and editors](references/formatting/README.md), [lint, type checks, and Git hooks](references/quality/validation.md), [Rust](references/rust/README.md).
+- Testing: [test strategy and isolation](references/testing/README.md), [test and coverage reports](references/testing/reports.md).
+- Design: [API contracts](references/api-contracts/README.md), [application boundaries and testability](references/application-design/README.md), [logging and health](references/application-design/observability.md), [performance](references/performance/README.md).
+- Collaboration and delivery: [contribution guides and Git](references/git/README.md), [GitHub and Actions](references/github/README.md), [packaging and releases](references/delivery/README.md).

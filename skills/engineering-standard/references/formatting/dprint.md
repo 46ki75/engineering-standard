@@ -1,6 +1,6 @@
 # Historical dprint formatting reference
 
-This reference preserves the configuration and operational rule evaluated in September 2026. The current standard uses [project-specific formatters through Lefthook](README.md).
+This reference preserves the configuration and operational rule evaluated in September 2026. See the current [formatting criteria](README.md) for other implementations.
 
 Evaluated rule: When a repository uses dprint, format affected, covered files with `dprint fmt` and verify the same scope with `dprint check`. Report failures and unexpected empty selections. Follow the formatting reference when configuring integrations.
 

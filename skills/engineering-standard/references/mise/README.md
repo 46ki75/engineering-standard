@@ -1,8 +1,9 @@
-# mise
+# mise reference implementation
 
-Use mise for development-tool management and shared task execution. Contributors,
-agents, CI, and devcontainers use the same repository configuration.
-Project-specific rules take precedence.
+Use this guide when working with mise or choosing it for a new capability. The
+[toolchain](../development-environment/toolchains.md) and [task execution](../development-environment/tasks.md)
+criteria do not require mise, these task names, or a change to a working task graph.
+The examples share configuration across local development, CI, and devcontainers.
 
 ## Tool ownership and versions
 
@@ -33,7 +34,7 @@ Project-specific rules take precedence.
 Rustup owns Rust. Commit an exact channel, required components, and compilation
 targets in **`rust-toolchain.toml`**. Provision with
 `rustup toolchain install --no-self-update` from the project root. Include
-`llvm-tools-preview` for coverage and the required Lambda cross-compilation target.
+`llvm-tools-preview` for LLVM coverage and cross-compilation targets only where needed.
 
 Keep rustup's Cargo proxies on PATH. Exclude Rust from mise's selection with
 `disable_tools = ["rust"]` under `[settings]`; let mise manage auxiliary CLIs such
@@ -59,9 +60,9 @@ Runtime-image requirements are a separate deployment contract.
 
 ## Task contracts
 
-Run routine local tasks as `mise run --silent <task>`. If a task fails, rerun it
-without `--silent` to expose the complete diagnostics. CI uses `mise run <task>`
-so its logs retain normal task output.
+Run routine local checks as `mise run --silent <task>`. Rerun failed read-only
+checks without `--silent` to expose diagnostics. CI uses `mise run <task>` so its
+logs retain normal task output.
 
 | Task          | Responsibility                                             |
 | ------------- | ---------------------------------------------------------- |
@@ -144,8 +145,8 @@ Omit package-script aliases whose only purpose is to call mise.
 
 ## Lefthook and CI
 
-Mise owns orchestration; Lefthook owns Git hooks, file selection, and staged-file
-handling. Delegate file-scoped tasks with `raw_args = true` and, for example,
+In projects using both tools, mise owns orchestration; Lefthook owns Git hooks,
+file selection, and staged-file handling. Delegate file-scoped tasks with `raw_args = true` and, for example,
 `run = "pnpm exec lefthook run fmt --no-auto-install"`. Repeated `--file` arguments
 remain repository-root-relative, including when called from a subdirectory.
 Keep `check` project-wide; pass `--all-files` to its file-scoped leaves.
